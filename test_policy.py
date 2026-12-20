@@ -1,7 +1,8 @@
+import hashlib
 import unittest
+
 from diff import compare
 from langcordon import verify
-import hashlib
 
 
 class Properties(unittest.TestCase):

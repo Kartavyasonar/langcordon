@@ -1,7 +1,8 @@
 """Loopback refund client. Keep operator credentials outside the agent process."""
+
 import hashlib
-import json
 import http.client
+import json
 from dataclasses import dataclass
 from typing import Any
 
@@ -22,12 +23,20 @@ class Client:
         self._token = token
 
     def send(self, action: str, refund: Refund) -> dict[str, Any]:
-        payload = {"Action": action, "ID": refund.ID, "Order": refund.Order,
-                   "Amount": refund.Amount}
+        payload = {
+            "Action": action,
+            "ID": refund.ID,
+            "Order": refund.Order,
+            "Amount": refund.Amount,
+        }
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=6)
         try:
-            conn.request("POST", "/v1/refund", json.dumps(payload, separators=(",", ":")),
-                         {"Authorization": "Bearer " + self._token})
+            conn.request(
+                "POST",
+                "/v1/refund",
+                json.dumps(payload, separators=(",", ":")),
+                {"Authorization": "Bearer " + self._token},
+            )
             response = conn.getresponse()
             if response.status != 200:
                 raise RuntimeError(response.status)

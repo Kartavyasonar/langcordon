@@ -1,13 +1,16 @@
 """Reopen real LangGraph checkpoints after offline screening. No merchant is invoked."""
+
 import csv
 import tempfile
 from contextlib import ExitStack
 from pathlib import Path
+
 from langgraph.types import Command
-from cordon_cases import fixture
+
 from benchmark import graph
-from release_study import MODES, decide, compile_graph
 from cordon_adapter import resume_graph
+from cordon_cases import fixture
+from release_study import MODES, compile_graph, decide
 
 
 def main() -> None:
@@ -22,19 +25,26 @@ def main() -> None:
                 with ExitStack() as first:
                     g = graph(db, first)
                     for op, row in inv["workflows"].items():
-                        g.invoke({"amount": row["cents"], "approved": False},
-                                 {"configurable": {"thread_id": op}})
+                        g.invoke(
+                            {"amount": row["cents"], "approved": False},
+                            {"configurable": {"thread_id": op}},
+                        )
                 with ExitStack() as second:
                     app = graph(db, second)
                     decision = decide(mode, screening, old, new, inv)
                     for op, row in inv["workflows"].items():
                         cfg = {"configurable": {"thread_id": op}}
                         before = app.get_state(cfg)
-                        paused = before.next == ("review",) and before.values["amount"] == row["cents"]
+                        paused = (
+                            before.next == ("review",)
+                            and before.values["amount"] == row["cents"]
+                        )
                         if not paused or decision["block"]:
                             raise RuntimeError("expected approved unchanged release")
                         if mode == "cordon":
-                            result = resume_graph(app, old, new, inv, op, row["agent"], row["scope"])
+                            result = resume_graph(
+                                app, old, new, inv, op, row["agent"], row["scope"]
+                            )
                         else:
                             result = app.invoke(Command(resume=row["cents"]), cfg)
                         ok = result["approved"] and not app.get_state(cfg).next

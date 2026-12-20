@@ -1,11 +1,13 @@
 """Trusted synthetic merchant used by all five treatments."""
+
 import json
 import secrets
 import threading
 from collections import Counter
+from collections.abc import Iterator
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from typing import Iterator, Any
+from typing import Any
 
 
 class Shop:
@@ -39,7 +41,11 @@ class Shop:
                     shop.commits[op, amount] += 1
                     if shop.fault in ("lost", "offline"):
                         return
-                elif self.path != "/lookup" or shop.fault == "offline" or not shop.commits[op, amount]:
+                elif (
+                    self.path != "/lookup"
+                    or shop.fault == "offline"
+                    or not shop.commits[op, amount]
+                ):
                     self.send_error(503)
                     return
                 self.send_response(200)

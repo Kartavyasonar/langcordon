@@ -1,9 +1,12 @@
 """Persist the graph interrupt, reopen it, then let Go reauthorize the refund."""
-from contextlib import ExitStack
-from pathlib import Path
+
 import subprocess
 import tempfile
+from contextlib import ExitStack
+from pathlib import Path
+
 from langgraph.types import Command
+
 from benchmark import graph
 from demo import start
 from langcordon import Refund
@@ -22,14 +25,17 @@ def main() -> None:
                 assert receipt["State"] == "waiting"
                 with ExitStack() as first:
                     pause = graph(root / "workflow.db", first).invoke(
-                        {"amount": r.Amount, "approved": False}, cfg)
+                        {"amount": r.Amount, "approved": False}, cfg
+                    )
                     assert pause["__interrupt__"][0].value == r.Amount
                 approval = operator.send("approve", r)
                 assert approval["State"] == "approved"
                 if revoke:
                     operator.send("limit", Refund("", 0, ""))
                 with ExitStack() as second:
-                    resumed = graph(root / "workflow.db", second).invoke(Command(resume=r.Amount), cfg)
+                    resumed = graph(root / "workflow.db", second).invoke(
+                        Command(resume=r.Amount), cfg
+                    )
                     if resumed["approved"]:
                         outcome = agent.refund(r)["State"]
                         print(r.ID, outcome)

@@ -1,4 +1,5 @@
 """Offline release assurance. No runtime credentials or dispatch authority."""
+
 import argparse
 import hashlib
 import json
@@ -26,12 +27,14 @@ def unique(items: list[tuple[str, Any]]) -> Doc:
 
 
 def read(path: str) -> Doc:
-    return dict_checked(json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique))
+    return dict_checked(
+        json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique)
+    )
 
 
 def dict_checked(value: Any) -> Doc:
     if not isinstance(value, dict):
-        raise ValueError("expected object")
+        raise TypeError("expected object")
     return value
 
 
@@ -54,43 +57,95 @@ def name(x: Any) -> bool:
 
 def release(doc: Doc) -> None:
     keys(doc, "format generation agents")
-    require(doc["format"] == "release/1" and number(doc["generation"], 1, 2**53), "release version")
+    require(
+        doc["format"] == "release/1" and number(doc["generation"], 1, 2**53),
+        "release version",
+    )
     for agent, a in dict_checked(doc["agents"]).items():
         require(name(agent), "agent identity")
-        keys(a, "tool version semantics input output destination effect recovery policy scopes credential limit budget auto")
-        require(all(name(a[k]) for k in ("tool", "version", "semantics", "effect", "destination")), agent + " tool")
-        require(a["recovery"] in ("none", "lookup", "idempotent", "compensate"), agent + " recovery")
+        keys(
+            a,
+            "tool version semantics input output destination effect recovery policy scopes credential limit budget auto",
+        )
+        require(
+            all(
+                name(a[k])
+                for k in ("tool", "version", "semantics", "effect", "destination")
+            ),
+            agent + " tool",
+        )
+        require(
+            a["recovery"] in ("none", "lookup", "idempotent", "compensate"),
+            agent + " recovery",
+        )
         for side in ("input", "output"):
             schema = dict_checked(a[side])
-            require(all(name(k) and v in ("integer", "string", "boolean")
-                        for k, v in schema.items()), agent + " schema")
+            require(
+                all(
+                    name(k) and v in ("integer", "string", "boolean")
+                    for k, v in schema.items()
+                ),
+                agent + " schema",
+            )
         require(a["input"].get("cents") == "integer", "integer cents required")
         scopes = a["scopes"]
-        require(isinstance(scopes, list) and all(map(name, scopes))
-                and scopes == sorted(set(scopes)), "use sorted unique scopes")
-        require(type(a["credential"]) is bool and number(a["policy"], 1, 2**53)
-                and all(number(a[k]) for k in ("limit", "budget", "auto")), agent + " policy")
+        require(
+            isinstance(scopes, list)
+            and all(map(name, scopes))
+            and scopes == sorted(set(scopes)),
+            "use sorted unique scopes",
+        )
+        require(
+            type(a["credential"]) is bool
+            and number(a["policy"], 1, 2**53)
+            and all(number(a[k]) for k in ("limit", "budget", "auto")),
+            agent + " policy",
+        )
 
 
 def inventory(doc: Doc) -> None:
     keys(doc, "format source active workflows")
-    require(doc["format"] == "inventory/1" and isinstance(doc["source"], str)
-            and re.fullmatch("[0-9a-f]{64}", doc["source"]) is not None, "invalid source digest")
+    require(
+        doc["format"] == "inventory/1"
+        and isinstance(doc["source"], str)
+        and re.fullmatch("[0-9a-f]{64}", doc["source"]) is not None,
+        "invalid source digest",
+    )
     active = doc["active"]
-    require(isinstance(active, list) and len(active) > 0
-            and all(number(x, 1, 2**53) for x in active), "active generations")
+    require(
+        isinstance(active, list)
+        and len(active) > 0
+        and all(number(x, 1, 2**53) for x in active),
+        "active generations",
+    )
     for op, w in dict_checked(doc["workflows"]).items():
         keys(w, "agent scope state cents proposed reserved expires approval")
-        require(all(map(name, (op, w["agent"], w["scope"]))) and
-                w["state"] in ("paused", "approved", "cancelled", "dispatching", "unknown")
-                and number(w["cents"], 1) and number(w["proposed"], 1)
-                and number(w["reserved"]) and number(w["expires"], 0, 2**53)
-                and isinstance(w["approval"], str), "invalid workflow " + op)
+        require(
+            all(map(name, (op, w["agent"], w["scope"])))
+            and w["state"]
+            in ("paused", "approved", "cancelled", "dispatching", "unknown")
+            and number(w["cents"], 1)
+            and number(w["proposed"], 1)
+            and number(w["reserved"])
+            and number(w["expires"], 0, 2**53)
+            and isinstance(w["approval"], str),
+            "invalid workflow " + op,
+        )
 
 
 def binding(old: Doc, op: str, w: Doc) -> str:
-    return digest([old["generation"], w["agent"], old["agents"][w["agent"]], op,
-                   w["scope"], w["cents"], w["reserved"], w["expires"]])
+    return digest(
+        [
+            old["generation"],
+            w["agent"],
+            old["agents"][w["agent"]],
+            op,
+            w["scope"],
+            w["cents"],
+            w["reserved"],
+            w["expires"],
+        ]
+    )
 
 
 def bounds(a: Doc, scope: str, automatic: bool) -> tuple[int, int]:
@@ -101,7 +156,11 @@ def bounds(a: Doc, scope: str, automatic: bool) -> tuple[int, int]:
 
 
 def compare_agent(a: Doc, b: Doc) -> Doc:
-    delta = {k: [a.get(k), b.get(k)] for k in sorted(a.keys() | b.keys()) if a.get(k) != b.get(k)}
+    delta = {
+        k: [a.get(k), b.get(k)]
+        for k in sorted(a.keys() | b.keys())
+        if a.get(k) != b.get(k)
+    }
     labels: set[str] = set()
     witnesses = []
     if a and b:
@@ -109,39 +168,80 @@ def compare_agent(a: Doc, b: Doc) -> Doc:
             labels.add("breaking")
         if {"semantics", "recovery"} & delta.keys():
             labels.add("unknown")
-        if b["policy"] < a["policy"] or (set(POLICY) & delta.keys() and b["policy"] == a["policy"]):
+        if b["policy"] < a["policy"] or (
+            set(POLICY) & delta.keys() and b["policy"] == a["policy"]
+        ):
             labels.add("breaking")
-        if {"destination", "effect", "tool"} & delta.keys() and b["credential"] and b["scopes"] and b["limit"] and b["budget"]:
+        if (
+            {"destination", "effect", "tool"} & delta.keys()
+            and b["credential"]
+            and b["scopes"]
+            and b["limit"]
+            and b["budget"]
+        ):
             labels.add("security expansion")
     for scope in sorted(set(a.get("scopes", [])) | set(b.get("scopes", []))):
         for auto in (False, True):
             x, y = bounds(a, scope, auto), bounds(b, scope, auto)
-            for left, right, label in ((x, y, "security expansion"), (y, x, "security restriction")):
+            for left, right, label in (
+                (x, y, "security expansion"),
+                (y, x, "security restriction"),
+            ):
                 if right[0] > left[0] or right[1] > left[1]:
                     labels.add(label)
-                    cents, reserved = (left[0] + 1, 0) if right[0] > left[0] else (1, left[1])
-                    witnesses.append(dict(change=label, scope=scope, automatic=auto,
-                                          cents=cents, reserved=reserved))
-    return dict(changes=delta, labels=sorted(labels or {"equivalent"}), witnesses=witnesses)
+                    cents, reserved = (
+                        (left[0] + 1, 0) if right[0] > left[0] else (1, left[1])
+                    )
+                    witnesses.append(
+                        {
+                            "change": label,
+                            "scope": scope,
+                            "automatic": auto,
+                            "cents": cents,
+                            "reserved": reserved,
+                        }
+                    )
+    return {
+        "changes": delta,
+        "labels": sorted(labels or {"equivalent"}),
+        "witnesses": witnesses,
+    }
 
 
 def plan(old: Doc, new: Doc, op: str, w: Doc, diff: Doc, hold: str, now: int) -> Doc:
     a = old["agents"].get(w["agent"])
     b = new["agents"].get(w["agent"])
     approved = w["state"] == "approved" or bool(w["approval"])
-    valid = bool(a and a == b and old["generation"] == new["generation"]
-                 and w["state"] == "approved" and w["expires"] > now and w["proposed"] == w["cents"]
-                 and w["approval"] == binding(old, op, w) and not hold)
+    valid = bool(
+        a
+        and a == b
+        and old["generation"] == new["generation"]
+        and w["state"] == "approved"
+        and w["expires"] > now
+        and w["proposed"] == w["cents"]
+        and w["approval"] == binding(old, op, w)
+        and not hold
+    )
 
     def result(route: str, reason: str) -> Doc:
-        return dict(agent=w["agent"], route=route, reason=reason, invalid_approval=approved and not valid)
+        return {
+            "agent": w["agent"],
+            "route": route,
+            "reason": reason,
+            "invalid_approval": approved and not valid,
+        }
 
     if w["state"] in PENDING:
-        return result("reconcile", "resolve original operation with original merchant before any retry")
+        return result(
+            "reconcile",
+            "resolve original operation with original merchant before any retry",
+        )
     if hold or not a:
         return result("suspend", hold or "missing source agent")
     if w["state"] == "cancelled" or not b:
-        return result("terminate", "retire unclaimed work only, preserve its audit record")
+        return result(
+            "terminate", "retire unclaimed work only, preserve its audit record"
+        )
     if "unknown" in diff["labels"]:
         return result("suspend", "review adapter semantics and recovery promises")
     if "breaking" in diff["labels"]:
@@ -151,20 +251,35 @@ def plan(old: Doc, new: Doc, op: str, w: Doc, diff: Doc, hold: str, now: int) ->
     cents = w["proposed"]
     limit, cap = bounds(b, w["scope"], False)
     if cents > limit or cents + w["reserved"] > cap:
-        return result("suspend", "credential, scope or remaining spending authority insufficient")
-    if cents != w["cents"] or (approved and not valid) or (cents + w["reserved"] > b["auto"] and not valid):
-        return result("renew", "obtain fresh consent for current release, terms and expiry")
+        return result(
+            "suspend", "credential, scope or remaining spending authority insufficient"
+        )
+    if (
+        cents != w["cents"]
+        or (approved and not valid)
+        or (cents + w["reserved"] > b["auto"] and not valid)
+    ):
+        return result(
+            "renew", "obtain fresh consent for current release, terms and expiry"
+        )
     if a != b or old["generation"] != new["generation"]:
         return result("reauthorize", "obtain a fresh live decision before continuing")
     return result("resume", "unchanged snapshot, enforce live checks on dispatch")
 
 
-def assess(old: Doc, new: Doc, snapshot: Doc | None = None, at: int | None = None,
-           block_expansion: bool = True) -> Doc:
+def assess(
+    old: Doc,
+    new: Doc,
+    snapshot: Doc | None = None,
+    at: int | None = None,
+    block_expansion: bool = True,
+) -> Doc:
     release(old)
     release(new)
     now = int(time.time()) if at is None else at
-    require(number(now, 0, 2**53) and type(block_expansion) is bool, "invalid gate settings")
+    require(
+        number(now, 0, 2**53) and type(block_expansion) is bool, "invalid gate settings"
+    )
     source, target = digest(old), digest(new)
     hold = ""
     if new["generation"] <= old["generation"] and target != source:
@@ -173,10 +288,14 @@ def assess(old: Doc, new: Doc, snapshot: Doc | None = None, at: int | None = Non
         inventory(snapshot)
         if snapshot["source"] != source or snapshot["active"] != [old["generation"]]:
             hold = "source mismatch or mixed generations, freeze and refresh inventory"
-    changes = {agent: compare_agent(old["agents"].get(agent, {}), new["agents"].get(agent, {}))
-               for agent in sorted(old["agents"].keys() | new["agents"].keys())}
-    workflows = {op: plan(old, new, op, w, changes.get(w["agent"], {}), hold, now)
-                 for op, w in (snapshot or {}).get("workflows", {}).items()}
+    changes = {
+        agent: compare_agent(old["agents"].get(agent, {}), new["agents"].get(agent, {}))
+        for agent in sorted(old["agents"].keys() | new["agents"].keys())
+    }
+    workflows = {
+        op: plan(old, new, op, w, changes.get(w["agent"], {}), hold, now)
+        for op, w in (snapshot or {}).get("workflows", {}).items()
+    }
     labels = {label for d in changes.values() for label in d["labels"]} - {"equivalent"}
     if hold:
         labels.add("breaking")
@@ -185,12 +304,28 @@ def assess(old: Doc, new: Doc, snapshot: Doc | None = None, at: int | None = Non
         labels.add("requires reconciliation")
     if "renew" in routes:
         labels.add("requires renewed approval")
-    blockers = sorted(labels & ({"breaking", "unknown"} | ({"security expansion"} if block_expansion else set())))
+    blockers = sorted(
+        labels
+        & (
+            {"breaking", "unknown"}
+            | ({"security expansion"} if block_expansion else set())
+        )
+    )
     blockers += sorted(routes - SAFE)
-    return dict(format="report/1", source=source, target=target, snapshot=digest(snapshot) if snapshot else None,
-                evaluated_at=now, block_expansion=block_expansion, labels=sorted(labels or {"equivalent"}),
-                hold=hold, agents=changes, workflows=workflows, blockers=blockers,
-                gate="block" if blockers else "pass")
+    return {
+        "format": "report/1",
+        "source": source,
+        "target": target,
+        "snapshot": digest(snapshot) if snapshot else None,
+        "evaluated_at": now,
+        "block_expansion": block_expansion,
+        "labels": sorted(labels or {"equivalent"}),
+        "hold": hold,
+        "agents": changes,
+        "workflows": workflows,
+        "blockers": blockers,
+        "gate": "block" if blockers else "pass",
+    }
 
 
 def guard(report: Doc, operation: str) -> None:
@@ -201,7 +336,9 @@ def guard(report: Doc, operation: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="langcordon")
-    parser.add_argument("command", choices=["scan", "test", "diff", "migration-plan", "verify-release"])
+    parser.add_argument(
+        "command", choices=["scan", "test", "diff", "migration-plan", "verify-release"]
+    )
     parser.add_argument("files", nargs="*")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--at", type=int)
@@ -213,30 +350,53 @@ def main() -> int:
             require(len(args.files) == 1, "scan RELEASE")
             doc = read(args.files[0])
             release(doc)
-            report = dict(valid=True, digest=digest(doc), agents=len(doc["agents"]))
+            report = {
+                "valid": True,
+                "digest": digest(doc),
+                "agents": len(doc["agents"]),
+            }
         elif args.command == "test":
             from cordon_cases import selftest
+
             report = selftest()
         else:
             n = 2 if args.command == "diff" else 3
-            require(len(args.files) == n, "expected OLD NEW" + (" INVENTORY" if n == 3 else ""))
+            require(
+                len(args.files) == n,
+                "expected OLD NEW" + (" INVENTORY" if n == 3 else ""),
+            )
             config = read(args.config) if args.config else {"block_expansion": True}
             keys(config, "block_expansion")
             docs = [read(p) for p in args.files]
-            report = assess(docs[0], docs[1], docs[2] if n == 3 else None, args.at, config["block_expansion"])
+            report = assess(
+                docs[0],
+                docs[1],
+                docs[2] if n == 3 else None,
+                args.at,
+                config["block_expansion"],
+            )
         if args.json or "gate" not in report:
             print(json.dumps(report, sort_keys=True, indent=None if args.json else 2))
         else:
             print(report["gate"].upper(), ", ".join(report["labels"]), report["hold"])
             for agent, row in report["agents"].items():
                 if row["changes"]:
-                    print(agent, row["labels"], json.dumps(row["changes"], sort_keys=True))
+                    print(
+                        agent, row["labels"], json.dumps(row["changes"], sort_keys=True)
+                    )
                     for witness in row["witnesses"]:
                         print("  witness", witness)
             for op, row in report["workflows"].items():
                 print(op, row["agent"], row["route"], row["reason"])
         return int(args.command == "verify-release" and report.get("gate") != "pass")
-    except (OSError, ValueError, TypeError, KeyError, RecursionError, AssertionError) as error:
+    except (
+        OSError,
+        ValueError,
+        TypeError,
+        KeyError,
+        RecursionError,
+        AssertionError,
+    ) as error:
         print(json.dumps({"gate": "block", "labels": ["unknown"], "error": str(error)}))
         return 2
 

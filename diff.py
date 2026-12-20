@@ -9,8 +9,11 @@ def compare(old: int, new: int) -> dict[str, Any]:
         return {"result": "unknown"}
     if new == old:
         return {"result": "equivalent"}
-    return {"result": "expansion" if new > old else "restriction",
-            "witness_cents": min(old, new) + 1, "paused": "invalidate on revision"}
+    return {
+        "result": "expansion" if new > old else "restriction",
+        "witness_cents": min(old, new) + 1,
+        "paused": "invalidate on revision",
+    }
 
 
 if __name__ == "__main__":
@@ -19,4 +22,6 @@ if __name__ == "__main__":
     except (ValueError, OSError, TypeError):
         result = {"result": "unknown"}
     print(json.dumps(result))
-    sys.exit({"equivalent": 0, "restriction": 0, "expansion": 1}.get(result["result"], 2))
+    sys.exit(
+        {"equivalent": 0, "restriction": 0, "expansion": 1}.get(result["result"], 2)
+    )

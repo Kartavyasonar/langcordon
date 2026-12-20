@@ -34,6 +34,7 @@ Keep the existing LangGraph review node and assign one immutable operation ID pe
 ```python
 from cordondiff import read
 from cordon_adapter import resume_graph, resume_sdk
+
 old, new, inv = map(read, ("release.json", "release.json", "inventory.json"))
 args = (old, new, inv, "op-0", "team-0", "east")
 if resume_graph(existing_graph, *args)["approved"]:

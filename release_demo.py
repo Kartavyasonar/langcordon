@@ -1,16 +1,20 @@
 """Trusted single-writer demo. The workflow already exists when verification runs."""
+
 import subprocess
 import tempfile
 from contextlib import ExitStack
 from pathlib import Path
+
 from benchmark import graph
-from cordondiff import read
 from cordon_adapter import resume_graph, resume_sdk
+from cordondiff import read
 from demo import start
 
 
 def main() -> None:
-    old, candidate, snapshot = map(read, ("release.json", "expansion.json", "inventory.json"))
+    old, candidate, snapshot = map(
+        read, ("release.json", "expansion.json", "inventory.json")
+    )
     identity = ("op-0", "team-0", "east")
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)

@@ -1,8 +1,9 @@
 """Convenience launcher for the installed lab."""
+
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 root = Path(__file__).resolve().parent
 env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")

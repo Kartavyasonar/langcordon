@@ -1,18 +1,21 @@
 import os
-import sys
 import secrets
 import subprocess
+import sys
 import tempfile
+from collections.abc import Iterator
 from contextlib import contextmanager
-from pathlib import Path
-from typing import Iterator
 from http.client import RemoteDisconnected
-from langcordon import Client, Refund
+from pathlib import Path
+
 from diff import compare
+from langcordon import Client, Refund
 
 
 @contextmanager
-def start(root: Path, fault: str = "", merchant: tuple[str,str] | None = None) -> Iterator[dict[str, Client]]:
+def start(
+    root: Path, fault: str = "", merchant: tuple[str, str] | None = None
+) -> Iterator[dict[str, Client]]:
     env = os.environ.copy()
     env.pop("CORDON_POSTGRES", None)
     env.pop("CORDON_MERCHANT", None)
@@ -22,8 +25,9 @@ def start(root: Path, fault: str = "", merchant: tuple[str,str] | None = None) -
     keys = {role: secrets.token_hex(32) for role in ("agent", "operator", "foreign")}
     env.update({"CORDON_" + role: key for role, key in keys.items()})
     env.update(CORDON_DB=str(root / "ledger"), CORDON_PORT="0", CORDON_FAULT=fault)
-    with subprocess.Popen([str(root / "server.exe")], env=env,
-                          stdout=subprocess.PIPE, text=True) as proc:
+    with subprocess.Popen(
+        [str(root / "server.exe")], env=env, stdout=subprocess.PIPE, text=True
+    ) as proc:
         try:
             assert proc.stdout
             address = proc.stdout.readline().strip()
@@ -70,10 +74,20 @@ def main() -> None:
                 else:
                     check(clients["agent"], "refund", proposal, "unknown")
             with start(root) as clients:
-                check(clients["agent"], "recover", proposal,
-                      "unknown" if fault == "opaque" else "confirmed")
+                check(
+                    clients["agent"],
+                    "recover",
+                    proposal,
+                    "unknown" if fault == "opaque" else "confirmed",
+                )
         print(compare(1000, 1500))
-        if subprocess.run([sys.executable, "diff.py", "limit.json", "expanded.json"]).returncode != 1:
+        if (
+            subprocess.run(
+                [sys.executable, "diff.py", "limit.json", "expanded.json"],
+                check=False,
+            ).returncode
+            != 1
+        ):
             raise AssertionError("release gate failed")
 
 

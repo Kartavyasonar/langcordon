@@ -1,5 +1,7 @@
 """Exhaustive finite abstraction for a single high-risk operation."""
-from typing import NamedTuple, Iterator
+
+from collections.abc import Iterator
+from typing import NamedTuple
 
 
 class State(NamedTuple):
@@ -26,9 +28,15 @@ def steps(s: State) -> Iterator[tuple[str, State]]:
             yield "approve", s._replace(phase="approved")
         else:
             for worker in ("a", "b"):
-                yield worker, s._replace(phase="dispatching", claims=s.claims + 1, sender=True)
+                yield (
+                    worker,
+                    s._replace(phase="dispatching", claims=s.claims + 1, sender=True),
+                )
     if s.sender:
-        yield "commit", s._replace(effects=s.effects + 1, sender=False, ack_pending=True)
+        yield (
+            "commit",
+            s._replace(effects=s.effects + 1, sender=False, ack_pending=True),
+        )
         yield "drop", s._replace(sender=False, phase="unknown")
     if s.phase in ("dispatching", "unknown"):
         if s.effects and s.lookup:
@@ -39,8 +47,13 @@ def steps(s: State) -> Iterator[tuple[str, State]]:
             yield "ack", s._replace(phase="confirmed", ack_pending=False)
             yield "lost", s._replace(phase="unknown", ack_pending=False)
     if s.stale_negative:
-        yield "late result", s._replace(stale_negative=False,
-                                        phase="unknown" if s.phase == "dispatching" else s.phase)
+        yield (
+            "late result",
+            s._replace(
+                stale_negative=False,
+                phase="unknown" if s.phase == "dispatching" else s.phase,
+            ),
+        )
 
 
 def check() -> None:

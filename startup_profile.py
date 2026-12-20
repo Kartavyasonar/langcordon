@@ -1,8 +1,10 @@
 """Measure process creation through first bound listener, excluding compilation."""
+
 import subprocess
 import tempfile
 from pathlib import Path
 from time import perf_counter_ns
+
 from demo import start
 
 
@@ -14,7 +16,7 @@ def main() -> None:
         for i in range(20):
             t = perf_counter_ns()
             with start(root):
-                print(i, perf_counter_ns()-t, sep=",")
+                print(i, perf_counter_ns() - t, sep=",")
 
 
 if __name__ == "__main__":

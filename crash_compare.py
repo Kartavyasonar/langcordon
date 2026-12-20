@@ -1,4 +1,5 @@
 """Independent non-deduplicating merchant survives each child process."""
+
 import os
 import subprocess
 import sys
@@ -6,6 +7,7 @@ import tempfile
 from contextlib import ExitStack
 from http.client import RemoteDisconnected
 from pathlib import Path
+
 from benchmark import Conventional
 from demo import start
 from lab import Shop
@@ -43,14 +45,20 @@ def main() -> None:
                     state = roles["agent"].send("recover", r)["State"]
             else:
                 env = dict(os.environ, LAB_ADDRESS=shop.address, LAB_SECRET=shop.key)
-                result = subprocess.run([sys.executable, "-B", __file__, mode, tmp], env=env)
+                result = subprocess.run(
+                    [sys.executable, "-B", __file__, mode, tmp],
+                    env=env,
+                    check=False,
+                )
                 assert result.returncode == 42
                 with ExitStack() as stack:
                     ctl = Conventional(mode, shop, root / mode, stack)
                     state = ctl.send(r, "legit")
             count = shop.commits[mode, 100]
             print(mode, state, count, sep=",")
-            assert state == "confirmed" and count == (2 if mode in ("unchecked", "middleware") else 1)
+            assert state == "confirmed" and count == (
+                2 if mode in ("unchecked", "middleware") else 1
+            )
 
 
 if __name__ == "__main__":

@@ -31,9 +31,9 @@ Run this example from the same directory after installation.
 from cordondiff import assess, read
 
 report = assess(read("release.json"), read("expansion.json"), read("inventory.json"))
-print(report["gate"])                              # block
+print(report["gate"])  # block
 print(report["agents"]["team-0"]["witnesses"][0]["cents"])  # 1001
-print(report["workflows"]["op-0"]["route"])       # reauthorize
+print(report["workflows"]["op-0"]["route"])  # reauthorize
 ```
 
 ## What to run
