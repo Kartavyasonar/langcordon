@@ -1,0 +1,2 @@
+include release.json expansion.json inventory.json gate.json limit.json expanded.json
+include diff.py test_release.py test_policy.py QUICKSTART.md SECURITY.md CHANGELOG.md CITATION.cff

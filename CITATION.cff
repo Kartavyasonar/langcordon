@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite the software version used and identify the specific experiment."
+title: LangCordon
+type: software
+authors:
+  - name: LangCordon contributors
+version: 0.1.0.dev1
+license: Apache-2.0
+abstract: "Experimental offline security release comparison and suspended-workflow planning for a bounded agent policy fragment."

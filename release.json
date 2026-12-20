@@ -1,0 +1,28 @@
+{
+  "format": "release/1",
+  "generation": 7,
+  "agents": {
+    "team-0": {
+      "tool": "refund",
+      "version": "1.0",
+      "semantics": "refund.v1",
+      "input": {
+        "cents": "integer"
+      },
+      "output": {
+        "ok": "boolean"
+      },
+      "effect": "payment.refund",
+      "destination": "merchant-0.local",
+      "recovery": "lookup",
+      "policy": 1,
+      "credential": true,
+      "scopes": [
+        "east"
+      ],
+      "limit": 1000,
+      "budget": 10000,
+      "auto": 500
+    }
+  }
+}

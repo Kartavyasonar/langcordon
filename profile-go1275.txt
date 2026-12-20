@@ -1,0 +1,33 @@
+goos: windows
+goarch: amd64
+pkg: langcordon
+cpu: AMD Ryzen 9 3900X 12-Core Processor
+BenchmarkComponents/LivePolicyPredicate-24         	  427446	       758.6 ns/op	     168 B/op	       6 allocs/op
+BenchmarkComponents/LivePolicyPredicate-24         	  486867	       762.2 ns/op	     168 B/op	       6 allocs/op
+BenchmarkComponents/LivePolicyPredicate-24         	  485882	       759.4 ns/op	     168 B/op	       6 allocs/op
+BenchmarkComponents/MerchantMap-24                 	30248541	        11.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkComponents/MerchantMap-24                 	31029667	        11.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkComponents/MerchantMap-24                 	31232918	        11.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkComponents/LoopbackEcho-24                	     946	    368198 ns/op	   25363 B/op	     185 allocs/op
+BenchmarkComponents/LoopbackEcho-24                	     967	    377969 ns/op	   25900 B/op	     185 allocs/op
+BenchmarkComponents/LoopbackEcho-24                	     964	    360942 ns/op	   25363 B/op	     185 allocs/op
+BenchmarkComponents/Ledger0/Codec-24               	  170492	      2053 ns/op	     481 B/op	      10 allocs/op
+BenchmarkComponents/Ledger0/Codec-24               	  181634	      2081 ns/op	     481 B/op	      10 allocs/op
+BenchmarkComponents/Ledger0/Codec-24               	  179569	      2070 ns/op	     481 B/op	      10 allocs/op
+BenchmarkComponents/Ledger0/BoltUpdateWithCodec-24 	      40	   9235005 ns/op	    9103 B/op	      68 allocs/op
+BenchmarkComponents/Ledger0/BoltUpdateWithCodec-24 	      43	   8366430 ns/op	    8832 B/op	      67 allocs/op
+BenchmarkComponents/Ledger0/BoltUpdateWithCodec-24 	      50	   8323660 ns/op	    8750 B/op	      67 allocs/op
+BenchmarkComponents/Ledger100/Codec-24             	     669	    538214 ns/op	  145427 B/op	     473 allocs/op
+BenchmarkComponents/Ledger100/Codec-24             	     688	    524512 ns/op	  144359 B/op	     472 allocs/op
+BenchmarkComponents/Ledger100/Codec-24             	     674	    529095 ns/op	  144892 B/op	     472 allocs/op
+BenchmarkComponents/Ledger100/BoltUpdateWithCodec-24         	      34	  10788726 ns/op	  218136 B/op	     548 allocs/op
+BenchmarkComponents/Ledger100/BoltUpdateWithCodec-24         	      30	  10492060 ns/op	  214341 B/op	     548 allocs/op
+BenchmarkComponents/Ledger100/BoltUpdateWithCodec-24         	      38	  10033111 ns/op	  205061 B/op	     540 allocs/op
+BenchmarkComponents/Ledger1000/Codec-24                      	      61	   5619702 ns/op	 2063561 B/op	    5058 allocs/op
+BenchmarkComponents/Ledger1000/Codec-24                      	      57	   5971793 ns/op	 1832544 B/op	    5057 allocs/op
+BenchmarkComponents/Ledger1000/Codec-24                      	      64	   5717564 ns/op	 1501831 B/op	    5048 allocs/op
+BenchmarkComponents/Ledger1000/BoltUpdateWithCodec-24        	      15	  20677647 ns/op	 3274225 B/op	    5175 allocs/op
+BenchmarkComponents/Ledger1000/BoltUpdateWithCodec-24        	      19	  21489963 ns/op	 3253330 B/op	    5174 allocs/op
+BenchmarkComponents/Ledger1000/BoltUpdateWithCodec-24        	      19	  21020305 ns/op	 3355499 B/op	    5170 allocs/op
+PASS
+ok  	langcordon	10.510s

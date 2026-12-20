@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+requires-python = ">=3.11"
+name = "langcordon"
+description = "Experimental offline release checks and migration plans for synthetic agent workflows"
+authors = [{name = "LangCordon contributors"}]
+keywords = ["agents", "authorization", "migration", "release-verification"]
+license-files = ["LICENSE"]
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security",
+]
+version = "0.1.0.dev1"
+license = "Apache-2.0"
+readme = "README.md"
+
+[project.optional-dependencies]
+graph = ["langgraph==1.3.5", "langgraph-checkpoint-sqlite==3.2.0"]
+
+[project.scripts]
+langcordon = "cordondiff:main"
+
+[tool.setuptools]
+py-modules = ["langcordon", "cordondiff", "cordon_cases", "cordon_adapter"]
+
+[tool.mypy]
+exclude = ["^build/"]

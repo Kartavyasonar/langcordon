@@ -1,0 +1,3 @@
+# Before implementation
+Safety: only owner requests within live limits may reach dispatch. Approval must match the exact immutable tuple, revision and remaining lifetime. A single writer must durably claim before sending. No transition from uncertainty permits a fresh non-idempotent dispatch. Foreign callers cannot inspect operations. Storage failure stops progress. No stale writer may replace a later decision.
+Liveness requires a functioning store, retries by an authorized caller and eventually authoritative positive lookup. Without it unresolved is safe indefinitely. External uniqueness depends on merchant cooperation. See formal.py for the finite safety model. No proof of implementation correctness.

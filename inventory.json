@@ -1,0 +1,19 @@
+{
+  "format": "inventory/1",
+  "source": "4ae8040753578c4a9025654384b8c51a338546700a3934f17a6892bbb6674b0c",
+  "active": [
+    7
+  ],
+  "workflows": {
+    "op-0": {
+      "agent": "team-0",
+      "scope": "east",
+      "cents": 250,
+      "proposed": 250,
+      "reserved": 0,
+      "state": "paused",
+      "expires": 0,
+      "approval": ""
+    }
+  }
+}
