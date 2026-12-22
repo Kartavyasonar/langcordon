@@ -4,4 +4,4 @@ wasmtime==51.0.0
 pytest==9.2.0
 ruff==0.14.10
 mypy==1.19.1
-z3-solver==4.15.4.0
+z3-solver==5.5.0.0
