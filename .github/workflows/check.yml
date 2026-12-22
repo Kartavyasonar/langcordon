@@ -77,5 +77,5 @@ jobs:
         run: |
           git show "$BASE:limit.json" > /tmp/base.json
           python diff.py /tmp/base.json limit.json
-      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
       - run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.2 dir /repo --redact
